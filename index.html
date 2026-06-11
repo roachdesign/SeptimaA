@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Comparativo - Séptima División Zonas 4, 8, 13</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .header p { color: #aaa; font-size: 1.1em; }
+
+        /* Ranking Cards */
+        .ranking-section { margin-bottom: 40px; }
+        .ranking-section h2 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+        .ranking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        .team-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        .team-card.gold::before { background: linear-gradient(90deg, #ffd700, #ffaa00); }
+        .team-card.silver::before { background: linear-gradient(90deg, #c0c0c0, #a0a0a0); }
+        .team-card.bronze::before { background: linear-gradient(90deg, #cd7f32, #b87333); }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .team-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fff;
+        }
+        .team-rank {
+            font-size: 2.5em;
+            font-weight: 900;
+            opacity: 0.3;
+        }
+        .gold .team-rank { color: #ffd700; opacity: 0.6; }
+        .silver .team-rank { color: #c0c0c0; opacity: 0.6; }
+        .bronze .team-rank { color: #cd7f32; opacity: 0.6; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+        .stat-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .strength-bar {
+            margin-bottom: 15px;
+        }
+        .strength-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+        .strength-bar-track {
+            height: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .strength-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        .fill-green { background: linear-gradient(90deg, #00ff88, #00cc6a); }
+        .fill-yellow { background: linear-gradient(90deg, #ffcc00, #ffaa00); }
+        .fill-red { background: linear-gradient(90deg, #ff4444, #cc0000); }
+
+        .team-verdict {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        .team-verdict strong {
+            color: #00d4ff;
+        }
+
+        /* Players Section */
+        .players-section { margin-bottom: 40px; }
+        .players-section h2 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+        .team-players {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .team-players h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .players-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        .players-table th {
+            background: rgba(0,0,0,0.3);
+            padding: 12px 10px;
+            text-align: left;
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+        }
+        .players-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .players-table tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+        .player-name { font-weight: 600; color: #fff; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+        .badge-star { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; }
+        .badge-good { background: linear-gradient(135deg, #00ff88, #00cc6a); color: #000; }
+        .badge-avg { background: linear-gradient(135deg, #ffcc00, #ffaa00); color: #000; }
+        .badge-weak { background: linear-gradient(135deg, #ff4444, #cc0000); color: #fff; }
+        .badge-dnr { background: rgba(255,255,255,0.1); color: #888; }
+
+        .win-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .win-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Strategy Section */
+        .strategy-section { margin-bottom: 40px; }
+        .strategy-section h2 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .strategy-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .strategy-card h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        .matchup-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .matchup-pos {
+            background: rgba(0,212,255,0.2);
+            color: #00d4ff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85em;
+            flex-shrink: 0;
+        }
+        .matchup-text { font-size: 0.9em; line-height: 1.5; }
+        .matchup-text strong { color: #fff; }
+        .tip-box {
+            background: rgba(0,212,255,0.1);
+            border-left: 3px solid #00d4ff;
+            padding: 12px 15px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        /* Comparison Table */
+        .comparison-section { margin-bottom: 40px; }
+        .comparison-section h2 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+        .comparison-table-wrap {
+            overflow-x: auto;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        .comparison-table th {
+            background: rgba(0,0,0,0.3);
+            padding: 15px 12px;
+            text-align: center;
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+        }
+        .comparison-table td {
+            padding: 15px 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .comparison-table .row-label {
+            text-align: left;
+            font-weight: 600;
+            color: #ccc;
+        }
+        .team-col-jn { color: #00ff88; }
+        .team-col-cn { color: #ffcc00; }
+        .team-col-yp { color: #ff6b6b; }
+        .best-val { 
+            background: rgba(0,255,136,0.15); 
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        .worst-val { 
+            background: rgba(255,68,68,0.15); 
+            border-radius: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .ranking-grid { grid-template-columns: 1fr; }
+            .strategy-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏓 Análisis Comparativo</h1>
+            <p>Séptima División · Zonas 4, 8 y 13 · Temporada 2026</p>
+        </div>
+
+        <!-- Ranking -->
+        <div class="ranking-section">
+            <h2>🥇 Ranking de Equipos</h2>
+            <div class="ranking-grid">
+
+                <!-- JORGE NEWBERY -->
+                <div class="team-card gold">
+                    <div class="team-header">
+                        <div class="team-name">🛡️ Jorge Newbery TDM</div>
+                        <div class="team-rank">#1</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">Rendimiento</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">8/10</div>
+                            <div class="stat-label">Partidos Ganados</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">2/2</div>
+                            <div class="stat-label">Encuentros</div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Fuerza del Equipo</span>
+                            <span>92/100</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-green" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Profundidad (jugadores útiles)</span>
+                            <span>4/4</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-green" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Punto Débil</span>
+                            <span>Silvero (50%)</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-yellow" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div class="team-verdict">
+                        <strong>Veredicto:</strong> El equipo más completo. 4 jugadores con rendimiento del 100%. Figura indiscutible: <strong>Perozi (3/3)</strong>. Silvero es el único punto débil (50%). Dobles muy fuerte. <strong>Dificultad para vencerlos: ALTA 🔴</strong>
+                    </div>
+                </div>
+
+                <!-- YUPANKI -->
+                <div class="team-card silver">
+                    <div class="team-header">
+                        <div class="team-name">⚡ Yupanqui</div>
+                        <div class="team-rank">#2</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">67%</div>
+                            <div class="stat-label">Rendimiento</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">8/12</div>
+                            <div class="stat-label">Partidos Ganados</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">2/3</div>
+                            <div class="stat-label">Encuentros</div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Fuerza del Equipo</span>
+                            <span>72/100</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-yellow" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Profundidad (jugadores útiles)</span>
+                            <span>3/5</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-yellow" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Punto Débil</span>
+                            <span>Varios (0%)</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-red" style="width: 20%"></div>
+                        </div>
+                    </div>
+                    <div class="team-verdict">
+                        <strong>Veredicto:</strong> Buen equipo con <strong>3 figuras sólidas</strong> (Comoli, Bujia, Kamarauskas — todos 100%). Pero el fondo es muy débil: varios jugadores con 0% de efectividad. <strong>Clave: ganarles a las figuras o explotar su fondo.</strong> <strong>Dificultad: MEDIA-ALTA 🟠</strong>
+                    </div>
+                </div>
+
+                <!-- CAÑUELAS -->
+                <div class="team-card bronze">
+                    <div class="team-header">
+                        <div class="team-name">🌾 TDM Cañuelas</div>
+                        <div class="team-rank">#3</div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">33%</div>
+                            <div class="stat-label">Rendimiento</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">5/15</div>
+                            <div class="stat-label">Partidos Ganados</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">1/3</div>
+                            <div class="stat-label">Encuentros</div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Fuerza del Equipo</span>
+                            <span>48/100</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-red" style="width: 48%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Profundidad (jugadores útiles)</span>
+                            <span>2/7</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-red" style="width: 30%"></div>
+                        </div>
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-bar-label">
+                            <span>Punto Débil</span>
+                            <span>Muñoz (0%)</span>
+                        </div>
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill fill-red" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <div class="team-verdict">
+                        <strong>Veredicto:</strong> El más débil de los 3. Solo <strong>Silva (60%)</strong> y <strong>Veiga (67%)</strong> son competentes. El resto es muy flojo. Les metieron <strong>5-0 los Astros</strong>. <strong>Dificultad para vencerlos: MEDIA 🟡</strong>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Players Detail -->
+        <div class="players-section">
+            <h2>👤 Análisis por Jugador</h2>
+
+            <!-- JORGE NEWBERY PLAYERS -->
+            <div class="team-players">
+                <h3>🛡️ Jorge Newbery TDM</h3>
+                <table class="players-table">
+                    <thead>
+                        <tr>
+                            <th>Jugador</th>
+                            <th>PJ</th>
+                            <th>PG</th>
+                            <th>PP</th>
+                            <th>Rend.</th>
+                            <th>Sets G/P</th>
+                            <th>Nivel</th>
+                            <th>Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="player-name">Perozi, Facundo</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>9/3</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td>Figura indiscutible. Remonta partidos. Juega dobles.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Villegas, Carlos</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>6/3</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td>Sólido, juego inteligente. Perdible (Arce le ganó).</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Dominguez, Juan Matias</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>6/2</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td>Consistente, arranca lento. Predecible.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Silvero, Ricardo</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-avg">50%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:50%; background:#ffcc00"></div></div>
+                            </td>
+                            <td>4/5</td>
+                            <td>⭐⭐⭐</td>
+                            <td><strong>PUNTO DÉBIL.</strong> Perdió 3-0 vs Crocco. No juega dobles.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- YUPANKI PLAYERS -->
+            <div class="team-players">
+                <h3>⚡ Yupanqui</h3>
+                <table class="players-table">
+                    <thead>
+                        <tr>
+                            <th>Jugador</th>
+                            <th>PJ</th>
+                            <th>PG</th>
+                            <th>PP</th>
+                            <th>Rend.</th>
+                            <th>Sets G/P</th>
+                            <th>Nivel</th>
+                            <th>Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="player-name">Comoli, Leandro R.</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>9/1</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td><strong>FIGURA.</strong> 3-0 contundentes. Sólo perdió 1 set (dobles). Arranca pos. 1.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Bujia, Juan Pablo</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>9/1</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td><strong>FIGURA.</strong> Dominante, 3-0 siempre. Juega dobles con Ale.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Ale, Jorge E.</td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-good">67%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:67%; background:#00ff88"></div></div>
+                            </td>
+                            <td>7/5</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td>Bueno pero <strong>PERDIBLE</strong>. Reynoso le ganó 3-1. Juega dobles.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Kamarauskas, Rodolfo</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>
+                                <span class="badge badge-star">100%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:100%; background:#00ff88"></div></div>
+                            </td>
+                            <td>6/0</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td>2 partidos, 2 victorias 3-0. Pero rivales muy débiles (0 puntos).</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Grunwaldt, Pablo</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>1/3</td>
+                            <td>⭐⭐</td>
+                            <td>Perdió 1-3 vs Ale (rival interno). No compitió.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Burcaizea Mañiani, Ignacio</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>2</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>2/6</td>
+                            <td>⭐</td>
+                            <td><strong>MUY FLOJO.</strong> Perdió 0-3 vs Comoli y 0-3 vs Capria.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Villagra, Elio Pablo</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>0/3</td>
+                            <td>⭐</td>
+                            <td><strong>PERDIDO.</strong> 0-11, 0-11, 0-11. No compitió.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CAÑUELAS PLAYERS -->
+            <div class="team-players">
+                <h3>🌾 TDM Cañuelas</h3>
+                <table class="players-table">
+                    <thead>
+                        <tr>
+                            <th>Jugador</th>
+                            <th>PJ</th>
+                            <th>PG</th>
+                            <th>PP</th>
+                            <th>Rend.</th>
+                            <th>Sets G/P</th>
+                            <th>Nivel</th>
+                            <th>Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="player-name">Silva, Facundo</td>
+                            <td>5</td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td>
+                                <span class="badge badge-good">60%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:60%; background:#00ff88"></div></div>
+                            </td>
+                            <td>11/8</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td><strong>FIGURA.</strong> Remonta partidos. Inconsistente en dobles.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Veiga, Santiago</td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-good">67%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:67%; background:#00ff88"></div></div>
+                            </td>
+                            <td>6/5</td>
+                            <td>⭐⭐⭐</td>
+                            <td>Sólido pero con techo bajo. Perdió 3-0 vs Astros.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Iturriza, Ramiro</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>
+                                <span class="badge badge-avg">50%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:50%; background:#ffcc00"></div></div>
+                            </td>
+                            <td>5/5</td>
+                            <td>⭐⭐⭐</td>
+                            <td>Muestra chica. Incógnita. No lo usan mucho.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Barragan, Tomas</td>
+                            <td>5</td>
+                            <td>1</td>
+                            <td>4</td>
+                            <td>
+                                <span class="badge badge-weak">20%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:20%; background:#ff4444"></div></div>
+                            </td>
+                            <td>7/14</td>
+                            <td>⭐⭐</td>
+                            <td><strong>FLOJO.</strong> "Pelea pero no gana". 3 partidos a 5 sets perdidos.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Muñoz, Lautaro Agustin</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <td>3</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>2/9</td>
+                            <td>⭐</td>
+                            <td><strong>EL MÁS DÉBIL.</strong> Se desploma físicamente. 1-11, 8-11, 5-11.</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Fazio, Valentina</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>2</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>1/6</td>
+                            <td>⭐</td>
+                            <td>Muy floja. No la usan más (ausente Fecha 3).</td>
+                        </tr>
+                        <tr>
+                            <td class="player-name">Uzcategui, Hector R.</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>2</td>
+                            <td>
+                                <span class="badge badge-weak">0%</span>
+                                <div class="win-bar"><div class="win-bar-fill" style="width:0%; background:#ff4444"></div></div>
+                            </td>
+                            <td>4/8</td>
+                            <td>⭐</td>
+                            <td>Datos confusos. Probablemente no esté en el titular.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Comparison -->
+        <div class="comparison-section">
+            <h2>📊 Tabla Comparativa</h2>
+            <div class="comparison-table-wrap">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th class="team-col-jn">Jorge Newbery</th>
+                            <th class="team-col-yp">Yupanqui</th>
+                            <th class="team-col-cn">Cañuelas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="row-label">🏆 Rendimiento General</td>
+                            <td class="best-val">100% (2/2)</td>
+                            <td>67% (2/3)</td>
+                            <td class="worst-val">33% (1/3)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">⚔️ Partidos Ganados</td>
+                            <td class="best-val">8/10 (80%)</td>
+                            <td>8/12 (67%)</td>
+                            <td class="worst-val">5/15 (33%)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">⭐ Jugadores con 100%</td>
+                            <td class="best-val">3 (Perozi, Villegas, Dominguez)</td>
+                            <td>3 (Comoli, Bujia, Kamarauskas)</td>
+                            <td class="worst-val">0</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">📉 Jugadores con 0%</td>
+                            <td class="best-val">0</td>
+                            <td>3 (Burcaizea, Villagra, Grunwaldt)</td>
+                            <td class="worst-val">4 (Muñoz, Fazio, Uzcategui, Romero)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🔥 Mejor Jugador (rend.)</td>
+                            <td class="best-val">Perozi 100% (3/3)</td>
+                            <td>Comoli 100% (3/3)</td>
+                            <td>Veiga 67% (2/3)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">💀 Peor Jugador (titular)</td>
+                            <td class="best-val">Silvero 50%</td>
+                            <td>Ale 67%</td>
+                            <td class="worst-val">Muñoz 0%</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🎯 Profundidad del Plantel</td>
+                            <td class="best-val">4 jugadores útiles</td>
+                            <td>3 jugadores útiles</td>
+                            <td class="worst-val">2 jugadores útiles</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🤝 Dobles</td>
+                            <td class="best-val">Muy fuerte (Perozi/Dominguez)</td>
+                            <td>Fuerte (Bujia/Ale)</td>
+                            <td class="worst-val">Débil (depende de Silva)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🧠 Mentalidad / Remontadas</td>
+                            <td class="best-val">Perozi remontó 1-2</td>
+                            <td>Comoli y Bujia dominantes</td>
+                            <td class="worst-val">Silva remontó, resto se desarma</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">📊 Sets promedio ganados</td>
+                            <td class="best-val">6.3 por jugador</td>
+                            <td>5.2 por jugador</td>
+                            <td class="worst-val">3.6 por jugador</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🎲 Versus equipos fuertes</td>
+                            <td class="best-val">No tuvo rival fuerte aún</td>
+                            <td>Ganó 2-3 vs Asoc. Japonesa</td>
+                            <td class="worst-val">0-5 vs Astros</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Strategy -->
+        <div class="strategy-section">
+            <h2>🎯 Estrategia Recomendada por Equipo</h2>
+            <div class="strategy-grid">
+
+                <div class="strategy-card">
+                    <h3>🛡️ vs Jorge Newbery TDM</h3>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">1</div>
+                        <div class="matchup-text"><strong>Tu 3º jugador</strong> vs Perozi (probable). Que pelee, que le saque sets. No gastes tu figura acá.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">2</div>
+                        <div class="matchup-text"><strong>Tu mejor jugador</strong> vs Villegas. Es perdedor (Arce le ganó). Presión agresiva desde el arranque.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">3</div>
+                        <div class="matchup-text"><strong>Tu 2º jugador</strong> vs Dominguez. Arranca lento. Ganá los primeros 2 sets y se quiebra.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">4</div>
+                        <div class="matchup-text"><strong>Dobles:</strong> Tu mejor pareja vs Perozi/Dominguez. Dobles clave, probablemente definitorio.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">5</div>
+                        <div class="matchup-text"><strong>Tu 4º o 5º jugador</strong> vs Silvero. <strong>Punto más accesible.</strong> Silvero es el más flojo (50%).</div>
+                    </div>
+                    <div class="tip-box">
+                        <strong>💡 Tip clave:</strong> Ninguno arranca fuerte. Salí a ganar el 1º set en todos los partidos. Si les ganás 2-0, tienden a doblarse (excepto Perozi).
+                    </div>
+                </div>
+
+                <div class="strategy-card">
+                    <h3>⚡ vs Yupanqui</h3>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">1</div>
+                        <div class="matchup-text"><strong>Tu mejor jugador</strong> vs Comoli (seguro). Es su figura, 100% contundente. Necesitás tu arma #1.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">2</div>
+                        <div class="matchup-text"><strong>Tu 2º jugador</strong> vs Bujia (seguro). Otra figura. Difícil pero no imposible. Bujia no ha sufrido aún.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">3</div>
+                        <div class="matchup-text"><strong>Tu 3º jugador</strong> vs Ale. <strong>¡ACÁ PODÉS GANAR!</strong> Ale perdió 1-3 vs Reynoso. Es el punto débil de las figuras.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">4</div>
+                        <div class="matchup-text"><strong>Dobles:</strong> Bujia/Ale es su pareja. Si tu dobles es fuerte, tenés chance. Ale es el eslabón débil.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">5</div>
+                        <div class="matchup-text"><strong>Tu 4º o 5º jugador</strong> vs Kamarauskas o el fondo. <strong>Punto seguro si toca el fondo.</strong> Villagra perdió 0-3 con 0 puntos.</div>
+                    </div>
+                    <div class="tip-box">
+                        <strong>💡 Tip clave:</strong> Yupanqui tiene <strong>3 figuras + fondo muy débil</strong>. Si les ganás a Comoli o Bujia, les sacás el piso. El dobles es clave: Ale es vulnerable ahí.
+                    </div>
+                </div>
+
+                <div class="strategy-card">
+                    <h3>🌾 vs TDM Cañuelas</h3>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">1</div>
+                        <div class="matchup-text"><strong>Tu mejor jugador</strong> vs Silva. Es su figura pero perdedor (60%). Tu #1 debería ganarle.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">2</div>
+                        <div class="matchup-text"><strong>Tu 2º jugador</strong> vs Veiga. Peleable. Veiga tiene techo bajo (perdió 3-0 vs Astros).</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">3</div>
+                        <div class="matchup-text"><strong>Tu 3º jugador</strong> vs Iturriza o Barragan. Iturriza es incógnita, Barragan es flojo (20%).</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">4</div>
+                        <div class="matchup-text"><strong>Dobles:</strong> Silva/Barragan es su mejor opción. Barragan arrastra. Aprovechá eso.</div>
+                    </div>
+                    <div class="matchup-row">
+                        <div class="matchup-pos">5</div>
+                        <div class="matchup-text"><strong>Tu 4º o 5º jugador</strong> vs Muñoz o el fondo. <strong>Punto casi seguro.</strong> Muñoz es el más débil de los 3 equipos (0%).</div>
+                    </div>
+                    <div class="tip-box">
+                        <strong>💡 Tip clave:</strong> Cañuelas es el más débil. Si tu equipo es medianamente sólido, deberías ganarles. No les tengas respeto: les metieron 5-0. Ganá rápido y no les des aire.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Final Verdict -->
+        <div class="comparison-section">
+            <h2>🏆 Veredicto Final</h2>
+            <div class="comparison-table-wrap">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Aspecto</th>
+                            <th class="team-col-jn">Jorge Newbery</th>
+                            <th class="team-col-yp">Yupanqui</th>
+                            <th class="team-col-cn">Cañuelas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="row-label">🥇 Posición en Ranking</td>
+                            <td class="best-val">1º</td>
+                            <td>2º</td>
+                            <td class="worst-val">3º</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">📈 Dificultad para Vencer</td>
+                            <td class="worst-val">🔴 ALTA</td>
+                            <td>🟠 MEDIA-ALTA</td>
+                            <td class="best-val">🟡 MEDIA</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">🎯 Tu Mejor Estrategia</td>
+                            <td>Aguantar a Perozi, ganarle a Villegas/Dominguez, explotar Silvero</td>
+                            <td>Ganarle a Ale, pelearle a Comoli/Bujia, explotar el fondo</td>
+                            <td class="best-val">Presionar a Silva, ganar todo lo demás, no darles aire</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">💀 Punto Más Débil Rival</td>
+                            <td>Silvero (50%)</td>
+                            <td>Burcaizea/Villagra (0%)</td>
+                            <td class="best-val">Muñoz (0%, se desploma)</td>
+                        </tr>
+                        <tr>
+                            <td class="row-label">⭐ Figura a Neutralizar</td>
+                            <td class="worst-val">Perozi (100%, remonta)</td>
+                            <td>Comoli/Bujia (100%, contundentes)</td>
+                            <td class="best-val">Silva (60%, perdedor)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📅 Análisis generado el 11 de junio de 2026 · Datos de Séptima División Zonas 4, 8 y 13</p>
+            <p style="margin-top:10px; color:#555;">⚠️ Los análisis se basan en datos disponibles. El rendimiento real puede variar según forma del día, lesiones y estrategias de equipo.</p>
+        </div>
+    </div>
+</body>
+</html>
